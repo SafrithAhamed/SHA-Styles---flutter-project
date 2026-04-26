@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
+import '../../providers/product_provider.dart';
+import '../../providers/cart_provider.dart';
+import '../../models/product_model.dart';
 
 class KidsCategoryScreen extends StatefulWidget {
   const KidsCategoryScreen({super.key});
@@ -15,6 +19,10 @@ class _KidsCategoryScreenState extends State<KidsCategoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final productProvider = Provider.of<ProductProvider>(context);
+    final products = productProvider.getProductsByCategory('Kids');
+    final cartItemCount = context.watch<CartProvider>().itemCount;
+
     return Scaffold(
       backgroundColor: const Color(0xfffbfbe2),
       appBar: AppBar(
@@ -91,109 +99,32 @@ class _KidsCategoryScreenState extends State<KidsCategoryScreen> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  // Hero Product
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      'assets/images/kids images/Screenshot 2026-04-26 102646.png',
-                      width: double.infinity,
-                      fit: BoxFit.cover,
+                  
+                  // Product Grid
+                  products.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32.0),
+                        child: Text(
+                          'No products found in this category.',
+                          style: GoogleFonts.plusJakartaSans(color: const Color(0xff7f7663)),
+                        ),
+                      ),
+                    )
+                  : GridView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        childAspectRatio: 0.55,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 24,
+                      ),
+                      itemCount: products.length,
+                      itemBuilder: (context, index) {
+                        return _buildGridItem(products[index]);
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Hand-Embroidered\nTunic',
-                            style: GoogleFonts.notoSerif(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xff1b1d0e),
-                              height: 1.2,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Pure Mulberry Silk & Cotton Blend',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w500,
-                              color: const Color(0xff7f7663),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4.0),
-                            child: Text(
-                              'Rs. ',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 8,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xff735c00),
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '1250',
-                            style: GoogleFonts.notoSerif(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xff735c00),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
-                  // Grid row 1
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _buildGridItem(
-                          'IVORY LACE GOWN',
-                          '1820',
-                          'Screenshot 2026-04-26 102757.png',
-                          hasHeart: true,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _buildGridItem(
-                          'REGENCY WAISTCOAT\nSET',
-                          '1500',
-                          'Screenshot 2026-04-26 102958.png',
-                          alignmentOffset: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  // Grid row 2
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _buildGridItem(
-                          'OATMEAL CASHMERE\nROMPER',
-                          '980',
-                          'Screenshot 2026-04-26 103033.png',
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(child: Container()),
-                    ],
-                  ),
                 ],
               ),
             ),
@@ -259,31 +190,6 @@ class _KidsCategoryScreenState extends State<KidsCategoryScreen> {
               ),
             ),
             const SizedBox(height: 40),
-            // Final Grid
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _buildGridItem(
-                      'FLORA SILK DAY DRESS',
-                      '2200',
-                      'Screenshot 2026-04-26 103144.png',
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildGridItem(
-                      'MINI HERITAGE\nSHERWANI',
-                      '2850',
-                      'Screenshot 2026-04-26 103208.png',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 40),
           ],
         ),
       ),
@@ -320,23 +226,31 @@ class _KidsCategoryScreenState extends State<KidsCategoryScreen> {
                 break;
             }
           },
-          items: const [
-            BottomNavigationBarItem(
+          items: [
+            const BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home),
               label: 'HOME',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.grid_view_outlined),
               activeIcon: Icon(Icons.grid_view),
               label: 'CATEGORY',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_bag_outlined),
-              activeIcon: Icon(Icons.shopping_bag),
+              icon: Badge(
+                isLabelVisible: cartItemCount > 0,
+                label: Text(cartItemCount.toString()),
+                child: const Icon(Icons.shopping_bag_outlined),
+              ),
+              activeIcon: Badge(
+                isLabelVisible: cartItemCount > 0,
+                label: Text(cartItemCount.toString()),
+                child: const Icon(Icons.shopping_bag),
+              ),
               label: 'CART',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
               activeIcon: Icon(Icons.person),
               label: 'PROFILE',
@@ -365,62 +279,58 @@ class _KidsCategoryScreenState extends State<KidsCategoryScreen> {
     );
   }
 
-  Widget _buildGridItem(String title, String price, String imagePath, {bool hasHeart = false, bool alignmentOffset = false}) {
+  Widget _buildGridItem(Product product) {
     return GestureDetector(
       onTap: () {
         Navigator.pushNamed(
           context,
           AppRoutes.productDetail,
-          arguments: {
-            'name': title,
-            'price': price,
-            'image': 'assets/images/kids images/$imagePath',
-          },
+          arguments: product.id,
         );
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (alignmentOffset) const SizedBox(height: 20),
           Stack(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Image.asset(
-                'assets/images/kids images/$imagePath',
+                product.image,
                 width: double.infinity,
-                height: 160,
+                height: 180,
                 fit: BoxFit.cover,
               ),
             ),
-            if (hasHeart)
-              Positioned(
-                top: 8,
-                right: 8,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  padding: const EdgeInsets.all(4),
-                  child: const Icon(
-                    Icons.favorite_border,
-                    color: Colors.white,
-                    size: 16,
-                  ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                ),
+                padding: const EdgeInsets.all(4),
+                child: const Icon(
+                  Icons.favorite_border,
+                  color: Colors.white,
+                  size: 16,
                 ),
               ),
+            ),
           ],
         ),
         const SizedBox(height: 12),
         Text(
-          title,
+          product.name.toUpperCase(),
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 8,
+            fontSize: 9,
             fontWeight: FontWeight.w700,
             color: const Color(0xff1b1d0e),
             height: 1.2,
           ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 4),
         Row(
@@ -431,16 +341,16 @@ class _KidsCategoryScreenState extends State<KidsCategoryScreen> {
               child: Text(
                 'Rs. ',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 6,
+                  fontSize: 8,
                   fontWeight: FontWeight.w700,
                   color: const Color(0xff735c00),
                 ),
               ),
             ),
             Text(
-              price,
+              product.price.toStringAsFixed(0),
               style: GoogleFonts.notoSerif(
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.w800,
                 color: const Color(0xff735c00),
               ),

@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
+import '../../providers/product_provider.dart';
+import '../../providers/cart_provider.dart';
+import '../../models/product_model.dart';
+import '../../data/app_data.dart' as data;
 
 class ProductListingScreen extends StatefulWidget {
   const ProductListingScreen({super.key});
@@ -11,50 +16,17 @@ class ProductListingScreen extends StatefulWidget {
 }
 
 class _ProductListingScreenState extends State<ProductListingScreen> {
-  final List<Map<String, dynamic>> products = [
-    {
-      "name": "Heritage Silk Wrap",
-      "collection": "AUTUMN SPRING '24",
-      "price": "4250",
-      "image": "assets/images/all category screen/Screenshot 2026-04-26 120636.png",
-    },
-    {
-      "name": "Pleated Midi Column",
-      "collection": "ESSENTIAL HERITAGE",
-      "price": "2900",
-      "image": "assets/images/all category screen/Screenshot 2026-04-26 120721.png",
-    },
-    {
-      "name": "Gold-Link Shoulder Bag",
-      "collection": "LIMITED EDITION",
-      "price": "5400",
-      "image": "assets/images/all category screen/Screenshot 2026-04-26 120754.png",
-      "isNewArrival": true,
-    },
-    {
-      "name": "Structured Wool Coat",
-      "collection": "WINTER COLLECTION",
-      "price": "8300",
-      "image": "assets/images/all category screen/Screenshot 2026-04-26 120836.png",
-    },
-    {
-      "name": "Ochre Flow Maxi",
-      "collection": "RESORT WEAR",
-      "price": "3600",
-      "image": "assets/images/all category screen/Screenshot 2026-04-26 120905.png",
-    },
-    {
-      "name": "Terracotta Heel",
-      "collection": "FOOTWEAR COLLECTION",
-      "price": "1800",
-      "image": "assets/images/all category screen/Screenshot 2026-04-26 120941.png",
-    },
-  ];
-
   int _selectedIndex = 1; // "CURATED" tab selected
 
   @override
   Widget build(BuildContext context) {
+    final productProvider = Provider.of<ProductProvider>(context);
+    final displayProducts = productProvider.displayProducts;
+    final cartItemCount = context.watch<CartProvider>().itemCount;
+    
+    // Build list of categories including 'All'
+    final List<String> categories = ['All', ...data.appCategories.map((c) => c.name)];
+
     return Scaffold(
       backgroundColor: const Color(0xfffbfbe2),
       appBar: AppBar(
@@ -109,13 +81,18 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: [
-                    _buildChip('All Collections', isSelected: true),
-                    const SizedBox(width: 12),
-                    _buildChip('Silk & Lace', isSelected: false),
-                    const SizedBox(width: 12),
-                    _buildChip('Newest', isSelected: false),
-                  ],
+                  children: categories.map((cat) {
+                    final isSelected = productProvider.selectedCategory.toLowerCase() == cat.toLowerCase();
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 12.0),
+                      child: GestureDetector(
+                        onTap: () {
+                          productProvider.filterByCategory(cat);
+                        },
+                        child: _buildChip(cat, isSelected: isSelected),
+                      ),
+                    );
+                  }).toList(),
                 ),
               ),
               const SizedBox(height: 16),
@@ -172,9 +149,9 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
               ListView.builder(
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
-                itemCount: products.length,
+                itemCount: displayProducts.length,
                 itemBuilder: (context, index) {
-                  return _buildProductCard(products[index]);
+                  return _buildProductCard(displayProducts[index]);
                 },
               ),
               const SizedBox(height: 16),
@@ -247,23 +224,31 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
                 break;
             }
           },
-          items: const [
-            BottomNavigationBarItem(
+          items: [
+            const BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home),
               label: 'HOME',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.grid_view_outlined),
               activeIcon: Icon(Icons.grid_view),
               label: 'CATEGORY',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_bag_outlined),
-              activeIcon: Icon(Icons.shopping_bag),
+              icon: Badge(
+                isLabelVisible: cartItemCount > 0,
+                label: Text(cartItemCount.toString()),
+                child: const Icon(Icons.shopping_bag_outlined),
+              ),
+              activeIcon: Badge(
+                isLabelVisible: cartItemCount > 0,
+                label: Text(cartItemCount.toString()),
+                child: const Icon(Icons.shopping_bag),
+              ),
               label: 'CART',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
               activeIcon: Icon(Icons.person),
               label: 'PROFILE',
@@ -292,13 +277,13 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
     );
   }
 
-  Widget _buildProductCard(Map<String, dynamic> product) {
+  Widget _buildProductCard(Product product) {
     return GestureDetector(
       onTap: () {
         Navigator.pushNamed(
           context,
           AppRoutes.productDetail,
-          arguments: product,
+          arguments: product.id,
         );
       },
       child: Padding(
@@ -311,7 +296,7 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.asset(
-                  product['image']!,
+                  product.image,
                   width: double.infinity,
                   height: 400,
                   fit: BoxFit.cover,
@@ -333,7 +318,7 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
                   ),
                 ),
               ),
-              if (product['isNewArrival'] == true)
+              if (product.isNewArrival)
                 Positioned(
                   bottom: 16,
                   left: 16,
@@ -366,7 +351,7 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      product['name']!,
+                      product.name,
                       style: GoogleFonts.notoSerif(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -376,7 +361,7 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      product['collection']!,
+                      product.category,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 8,
                         fontWeight: FontWeight.w600,
@@ -402,7 +387,7 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
                     ),
                   ),
                   Text(
-                    product['price']!,
+                    product.price.toStringAsFixed(0),
                     style: GoogleFonts.notoSerif(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/product_provider.dart';
+import '../../models/product_model.dart';
 import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
 
@@ -17,6 +19,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   int _selectedThumbnail = 0;
   int _selectedColor = 0;
   int _selectedSize = 1; // 'S' selected by default
+  int _quantity = 1;
 
   final List<Color> _colors = [
     const Color(0xffd4af37), // Champagne gold
@@ -28,7 +31,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Map? product = ModalRoute.of(context)?.settings.arguments as Map?;
+    final String? productId = ModalRoute.of(context)?.settings.arguments as String?;
+    final productProvider = Provider.of<ProductProvider>(context);
+    final product = productId != null ? productProvider.getProductById(productId) : null;
+
+    if (product == null) {
+      return Scaffold(
+        backgroundColor: const Color(0xfffbfbe2),
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Color(0xff1b1d0e)),
+            onPressed: () => Navigator.pop(context),
+          ),
+          backgroundColor: const Color(0xfffbfbe2),
+          elevation: 0,
+        ),
+        body: const Center(child: Text('Product not found')),
+      );
+    }
     
     return Scaffold(
       backgroundColor: const Color(0xfffbfbe2),
@@ -54,9 +74,40 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             icon: const Icon(Icons.search, color: Color(0xff1b1d0e)),
             onPressed: () {},
           ),
-          IconButton(
-            icon: const Icon(Icons.shopping_bag_outlined, color: Color(0xff1b1d0e)),
-            onPressed: () {},
+          Consumer<CartProvider>(
+            builder: (context, cartProvider, child) {
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.shopping_bag_outlined, color: Color(0xff1b1d0e)),
+                    onPressed: () {
+                      Navigator.pushNamed(context, AppRoutes.cart);
+                    },
+                  ),
+                  if (cartProvider.itemCount > 0)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: Color(0xff735c00),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${cartProvider.itemCount}',
+                          style: GoogleFonts.plusJakartaSans(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -69,7 +120,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             children: [
               const SizedBox(height: 16),
               Text(
-                'HERITAGE SILK WRAP',
+                product.category.toUpperCase(),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
@@ -84,7 +135,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
-                      product?['image'] ?? 'assets/images/all category screen/Screenshot 2026-04-26 120636.png',
+                      product.image,
                       width: double.infinity,
                       height: 480,
                       fit: BoxFit.cover,
@@ -144,7 +195,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 ),
                               )
                             : Image.asset(
-                                product?['image'] ?? 'assets/images/all category screen/Screenshot 2026-04-26 120636.png',
+                                product.image,
                                 fit: BoxFit.cover,
                                 alignment: Alignment.topCenter,
                               ),
@@ -166,7 +217,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                product?['name'] ?? 'Heritage Silk Wrap',
+                product.name,
                 style: GoogleFonts.notoSerif(
                   fontSize: 28,
                   fontWeight: FontWeight.w700,
@@ -187,7 +238,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                   ),
                   Text(
-                    product?['price']?.replaceAll(RegExp(r'[^0-9,]'), '') ?? '4500',
+                    product.price.toStringAsFixed(0),
                     style: GoogleFonts.notoSerif(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
@@ -330,21 +381,74 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 }),
               ),
               const SizedBox(height: 32),
+              
+              // Quantity Stepper (Added)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'QUANTITY',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xff1b1d0e),
+                    ),
+                  ),
+                  Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: const Color(0xffe6e6cf)),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.remove, size: 16),
+                          onPressed: () {
+                            if (_quantity > 1) {
+                              setState(() {
+                                _quantity--;
+                              });
+                            }
+                          },
+                        ),
+                        Text(
+                          _quantity.toString(),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xff1b1d0e),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.add, size: 16),
+                          onPressed: () {
+                            setState(() {
+                              _quantity++;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
               // Buttons
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
-                    final item = CartItem(
-                      name: product?['name'] ?? 'Heritage Silk Wrap',
-                      price: product?['price']?.replaceAll(RegExp(r'[^0-9,]'), '') ?? '4500',
-                      image: product?['image'] ?? 'assets/images/all category screen/Screenshot 2026-04-26 120636.png',
+                    Provider.of<CartProvider>(context, listen: false).addItem(
+                      product,
+                      _sizes[_selectedSize],
+                      _colors[_selectedColor],
+                      quantity: _quantity,
                     );
-                    Provider.of<CartProvider>(context, listen: false).addToCart(item);
                     
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('${item.name} added to cart'),
+                        content: Text('${product.name} added to cart'),
                         duration: const Duration(seconds: 2),
                         backgroundColor: const Color(0xffa68a27),
                       ),
@@ -613,23 +717,43 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 break;
             }
           },
-          items: const [
-            BottomNavigationBarItem(
+          items: [
+            const BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home),
               label: 'HOME',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.grid_view_outlined),
               activeIcon: Icon(Icons.grid_view),
               label: 'CATEGORY',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_bag_outlined),
-              activeIcon: Icon(Icons.shopping_bag),
+              icon: Consumer<CartProvider>(
+                builder: (context, cart, child) {
+                  if (cart.itemCount > 0) {
+                    return Badge(
+                      label: Text(cart.itemCount.toString()),
+                      child: const Icon(Icons.shopping_bag_outlined),
+                    );
+                  }
+                  return const Icon(Icons.shopping_bag_outlined);
+                },
+              ),
+              activeIcon: Consumer<CartProvider>(
+                builder: (context, cart, child) {
+                  if (cart.itemCount > 0) {
+                    return Badge(
+                      label: Text(cart.itemCount.toString()),
+                      child: const Icon(Icons.shopping_bag),
+                    );
+                  }
+                  return const Icon(Icons.shopping_bag);
+                },
+              ),
               label: 'CART',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
               activeIcon: Icon(Icons.person),
               label: 'PROFILE',

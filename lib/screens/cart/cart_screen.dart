@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
 import '../../providers/cart_provider.dart';
+import '../../models/cart_model.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -114,7 +115,7 @@ class _CartScreenState extends State<CartScreen> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    _buildSummaryRow('Subtotal', 'Rs. ${cartProvider.totalAmount.toStringAsFixed(0)}'),
+                    _buildSummaryRow('Subtotal', 'Rs. ${cartProvider.totalPrice.toStringAsFixed(0)}'),
                     const SizedBox(height: 16),
                     _buildSummaryRow('Shipping', cartItems.isEmpty ? 'Rs. 0' : 'Rs. 400'),
                     const SizedBox(height: 16),
@@ -137,7 +138,7 @@ class _CartScreenState extends State<CartScreen> {
                           ),
                         ),
                         Text(
-                          'Rs. ${(cartItems.isEmpty ? 0 : cartProvider.totalAmount + 400).toStringAsFixed(0)}',
+                          'Rs. ${(cartItems.isEmpty ? 0 : cartProvider.totalPrice + 400).toStringAsFixed(0)}',
                           style: GoogleFonts.notoSerif(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
@@ -277,7 +278,7 @@ class _CartScreenState extends State<CartScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: Image.asset(
-                item.image,
+                item.product.image,
                 width: double.infinity,
                 height: 140,
                 fit: BoxFit.cover,
@@ -298,7 +299,7 @@ class _CartScreenState extends State<CartScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          item.name,
+                          item.product.name,
                           style: GoogleFonts.notoSerif(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -319,7 +320,7 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                     GestureDetector(
                       onTap: () {
-                        provider.removeFromCart(item);
+                        provider.removeItem(item.id);
                       },
                       child: const Icon(
                         Icons.close,
@@ -343,7 +344,7 @@ class _CartScreenState extends State<CartScreen> {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              provider.decrementQuantity(item);
+                              provider.updateQuantity(item.id, item.quantity - 1);
                             },
                             child: const Icon(Icons.remove, size: 12, color: Color(0xff1b1d0e)),
                           ),
@@ -359,7 +360,7 @@ class _CartScreenState extends State<CartScreen> {
                           const SizedBox(width: 12),
                           GestureDetector(
                             onTap: () {
-                              provider.incrementQuantity(item);
+                              provider.updateQuantity(item.id, item.quantity + 1);
                             },
                             child: const Icon(Icons.add, size: 12, color: Color(0xff1b1d0e)),
                           ),
@@ -381,7 +382,7 @@ class _CartScreenState extends State<CartScreen> {
                           ),
                         ),
                         Text(
-                          item.price,
+                          item.product.price.toStringAsFixed(0),
                           style: GoogleFonts.notoSerif(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,

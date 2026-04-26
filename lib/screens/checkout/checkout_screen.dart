@@ -3,7 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:provider/provider.dart';
 import '../../widgets/side_drawer.dart';
+import '../../routes/app_routes.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/order_provider.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
@@ -355,15 +357,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 16.0),
                         child: _buildOrderSummaryItem(
-                          item.name,
+                          item.product.name,
                           'Qty: ${item.quantity}',
-                          'Rs. ${item.price}',
-                          item.image,
+                          'Rs. ${item.product.price.toStringAsFixed(0)}',
+                          item.product.image,
                         ),
                       );
                     }),
                     const SizedBox(height: 32),
-                    _buildSummaryRow('Subtotal', 'Rs. ${cartProvider.totalAmount.toStringAsFixed(0)}'),
+                    _buildSummaryRow('Subtotal', 'Rs. ${cartProvider.totalPrice.toStringAsFixed(0)}'),
                     const SizedBox(height: 16),
                     _buildSummaryRow('Shipping', cartItems.isEmpty ? 'Rs. 0' : 'Rs. 400'),
                     const SizedBox(height: 16),
@@ -396,7 +398,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               ),
                             ),
                             Text(
-                              'Rs. ${(cartItems.isEmpty ? 0 : cartProvider.totalAmount + 400).toStringAsFixed(0)}',
+                              'Rs. ${(cartItems.isEmpty ? 0 : cartProvider.totalPrice + 400).toStringAsFixed(0)}',
                               style: GoogleFonts.notoSerif(
                                 fontSize: 24,
                                 fontWeight: FontWeight.w700,
@@ -411,7 +413,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          if (cartItems.isNotEmpty) {
+                            final orderProvider = Provider.of<OrderProvider>(context, listen: false);
+                            orderProvider.placeOrder(
+                              cartItems, 
+                              'No. 315, Vauxhall Street, Colombo 02' // Dummy address as UI has no controllers
+                            );
+                            
+                            Provider.of<CartProvider>(context, listen: false).clearCart();
+                            
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Order placed successfully!'),
+                                backgroundColor: Color(0xffa68a27),
+                              ),
+                            );
+                            
+                            Navigator.pushReplacementNamed(context, AppRoutes.home);
+                          }
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xffa68a27),
                           padding: const EdgeInsets.symmetric(vertical: 16),

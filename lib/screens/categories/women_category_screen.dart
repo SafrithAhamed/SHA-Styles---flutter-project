@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
+import '../../providers/product_provider.dart';
+import '../../providers/cart_provider.dart';
+import '../../models/product_model.dart';
 
 class WomenCategoryScreen extends StatefulWidget {
   const WomenCategoryScreen({Key? key}) : super(key: key);
@@ -11,43 +15,14 @@ class WomenCategoryScreen extends StatefulWidget {
 }
 
 class _WomenCategoryScreenState extends State<WomenCategoryScreen> {
-  final List<Map<String, String>> products = [
-    {
-      "name": "Aurelia Silk Wrap",
-      "price": "4500",
-      "image": "assets/images/women images/Screenshot 2026-04-25 165223.png"
-    },
-    {
-      "name": "Sculpted Flora Hoops",
-      "price": "1250",
-      "image": "assets/images/women images/Screenshot 2026-04-25 165441.png"
-    },
-    {
-      "name": "Terra Cotta Trousers",
-      "price": "3800",
-      "image": "assets/images/women images/Screenshot 2026-04-25 165552.png"
-    },
-    {
-      "name": "The Atelier Blazer",
-      "price": "6200",
-      "image": "assets/images/women images/Screenshot 2026-04-25 165703.png"
-    },
-    {
-      "name": "Desert Rose Sundress",
-      "price": "3450",
-      "image": "assets/images/women images/Screenshot 2026-04-25 165815.png"
-    },
-    {
-      "name": "Riviera Woven Tote",
-      "price": "1850",
-      "image": "assets/images/women images/Screenshot 2026-04-25 165924.png"
-    },
-  ];
-
   int _selectedIndex = 1; // Category selected by default in bottom nav
 
   @override
   Widget build(BuildContext context) {
+    final productProvider = Provider.of<ProductProvider>(context);
+    final products = productProvider.getProductsByCategory('Women');
+    final cartItemCount = context.watch<CartProvider>().itemCount;
+
     return Scaffold(
       backgroundColor: const Color(0xfffbfbe2),
       appBar: AppBar(
@@ -155,53 +130,65 @@ class _WomenCategoryScreenState extends State<WomenCategoryScreen> {
               ),
               const SizedBox(height: 24),
               // Product List
-              ListView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: products.length,
-                itemBuilder: (context, index) {
-                  return _buildProductCard(products[index]);
-                },
-              ),
+              products.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32.0),
+                        child: Text(
+                          'No products found in this category.',
+                          style: GoogleFonts.plusJakartaSans(color: const Color(0xff7f7663)),
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      itemCount: products.length,
+                      itemBuilder: (context, index) {
+                        return _buildProductCard(products[index]);
+                      },
+                    ),
               const SizedBox(height: 32),
               // Load More Button
-              Center(
-                child: Container(
-                  height: 48,
-                  width: 180,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xff735c00), Color(0xffd4af37)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+              if (products.isNotEmpty)
+                Center(
+                  child: Container(
+                    height: 48,
+                    width: 180,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xff735c00), Color(0xffd4af37)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
                     ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      'LOAD MORE',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                        letterSpacing: 1.0,
+                    child: Center(
+                      child: Text(
+                        'LOAD MORE',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          letterSpacing: 1.0,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
               const SizedBox(height: 16),
-              Center(
-                child: Text(
-                  'DISPLAYING 6 OF 84 ITEMS',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xff7f7663),
-                    letterSpacing: 1.0,
+              if (products.isNotEmpty)
+                Center(
+                  child: Text(
+                    'DISPLAYING ${products.length} OF 84 ITEMS',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xff7f7663),
+                      letterSpacing: 1.0,
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(height: 40),
             ],
           ),
@@ -240,23 +227,31 @@ class _WomenCategoryScreenState extends State<WomenCategoryScreen> {
                 break;
             }
           },
-          items: const [
-            BottomNavigationBarItem(
+          items: [
+            const BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home),
               label: 'HOME',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.grid_view_outlined),
               activeIcon: Icon(Icons.grid_view),
               label: 'CATEGORY',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_bag_outlined),
-              activeIcon: Icon(Icons.shopping_bag),
+              icon: Badge(
+                isLabelVisible: cartItemCount > 0,
+                label: Text(cartItemCount.toString()),
+                child: const Icon(Icons.shopping_bag_outlined),
+              ),
+              activeIcon: Badge(
+                isLabelVisible: cartItemCount > 0,
+                label: Text(cartItemCount.toString()),
+                child: const Icon(Icons.shopping_bag),
+              ),
               label: 'CART',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
               activeIcon: Icon(Icons.person),
               label: 'PROFILE',
@@ -290,7 +285,7 @@ class _WomenCategoryScreenState extends State<WomenCategoryScreen> {
     );
   }
 
-  Widget _buildProductCard(Map<String, String> product) {
+  Widget _buildProductCard(Product product) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 32.0),
       child: GestureDetector(
@@ -298,7 +293,7 @@ class _WomenCategoryScreenState extends State<WomenCategoryScreen> {
           Navigator.pushNamed(
             context,
             AppRoutes.productDetail,
-            arguments: product,
+            arguments: product.id,
           );
         },
         child: Column(
@@ -309,7 +304,7 @@ class _WomenCategoryScreenState extends State<WomenCategoryScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.asset(
-                  product['image']!,
+                  product.image,
                   width: double.infinity,
                   height: 480,
                   fit: BoxFit.cover,
@@ -333,7 +328,7 @@ class _WomenCategoryScreenState extends State<WomenCategoryScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            product['name']!,
+            product.name,
             style: GoogleFonts.notoSerif(
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -352,7 +347,7 @@ class _WomenCategoryScreenState extends State<WomenCategoryScreen> {
                 ),
               ),
               Text(
-                product['price']!,
+                product.price.toStringAsFixed(0),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -367,3 +362,4 @@ class _WomenCategoryScreenState extends State<WomenCategoryScreen> {
     );
   }
 }
+

@@ -3,7 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
-import '../../providers/user_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/cart_provider.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -17,7 +18,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final userProvider = context.watch<UserProvider>();
+    final authProvider = context.watch<AuthProvider>();
+    final currentUser = authProvider.currentUser;
+    final cartItemCount = context.watch<CartProvider>().itemCount;
     
     return Scaffold(
       backgroundColor: const Color(0xfffbfbe2),
@@ -68,32 +71,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         padding: const EdgeInsets.all(4.0),
                         child: ClipOval(
                           child: Image.asset(
-                            userProvider.profileImage,
+                            currentUser?.profileImage ?? 'assets/images/profile image/WhatsApp Image 2026-04-19 at 10.55.58 AM.jpeg',
                             fit: BoxFit.cover,
                           ),
                         ),
                       ),
                     ),
-                    Positioned(
-                      bottom: 0,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
-                              blurRadius: 4,
-                              spreadRadius: 1,
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.edit,
-                          size: 14,
-                          color: Color(0xff735c00),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pushNamed(context, AppRoutes.editProfile);
+                      },
+                      child: Positioned(
+                        bottom: 0,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.1),
+                                blurRadius: 4,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.edit,
+                            size: 14,
+                            color: Color(0xff735c00),
+                          ),
                         ),
                       ),
                     ),
@@ -103,7 +111,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 16),
               // User Info
               Text(
-                userProvider.name,
+                currentUser?.name ?? 'Guest User',
                 style: GoogleFonts.notoSerif(
                   fontSize: 28,
                   fontWeight: FontWeight.w700,
@@ -112,7 +120,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                userProvider.email,
+                currentUser?.email ?? 'Sign in to sync your profile',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -133,7 +141,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Column(
                         children: [
                           Text(
-                            userProvider.totalOrders.toString().padLeft(2, '0'),
+                            (currentUser?.totalOrders ?? 0).toString().padLeft(2, '0'),
                             style: GoogleFonts.notoSerif(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
@@ -165,7 +173,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Column(
                         children: [
                           Text(
-                            userProvider.savedItems.toString().padLeft(2, '0'),
+                            (currentUser?.savedItems ?? 0).toString().padLeft(2, '0'),
                             style: GoogleFonts.notoSerif(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
@@ -190,10 +198,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 32),
               // Menu Options
-              _buildMenuOption(
-                icon: Icons.shopping_bag_outlined,
-                title: 'My Orders',
-                subtitle: 'Track, view or buy again',
+              GestureDetector(
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.orderHistory);
+                },
+                child: _buildMenuOption(
+                  icon: Icons.shopping_bag_outlined,
+                  title: 'My Orders',
+                  subtitle: 'Track, view or buy again',
+                ),
               ),
               const SizedBox(height: 12),
               _buildMenuOption(
@@ -202,10 +215,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: 'Curated items you love',
               ),
               const SizedBox(height: 12),
-              _buildMenuOption(
-                icon: Icons.settings_outlined,
-                title: 'Settings',
-                subtitle: 'Profile and app preferences',
+              GestureDetector(
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.editProfile);
+                },
+                child: _buildMenuOption(
+                  icon: Icons.settings_outlined,
+                  title: 'Settings',
+                  subtitle: 'Profile and app preferences',
+                ),
               ),
               const SizedBox(height: 12),
               _buildMenuOption(
@@ -330,23 +348,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 break;
             }
           },
-          items: const [
-            BottomNavigationBarItem(
+          items: [
+            const BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home),
               label: 'HOME',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.grid_view_outlined),
               activeIcon: Icon(Icons.grid_view),
               label: 'CATEGORY',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_bag_outlined),
-              activeIcon: Icon(Icons.shopping_bag),
+              icon: Badge(
+                isLabelVisible: cartItemCount > 0,
+                label: Text(cartItemCount.toString()),
+                child: const Icon(Icons.shopping_bag_outlined),
+              ),
+              activeIcon: Badge(
+                isLabelVisible: cartItemCount > 0,
+                label: Text(cartItemCount.toString()),
+                child: const Icon(Icons.shopping_bag),
+              ),
               label: 'CART',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
               activeIcon: Icon(Icons.person),
               label: 'PROFILE',

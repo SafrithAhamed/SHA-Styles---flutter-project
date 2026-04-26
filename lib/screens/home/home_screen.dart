@@ -1,7 +1,12 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/side_drawer.dart';
+import '../../providers/product_provider.dart';
+import '../../providers/cart_provider.dart';
+import '../../models/product_model.dart';
+import '../../data/app_data.dart' as data;
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -47,7 +52,10 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: kToolbarHeight + 24.0, bottom: 120.0),
+        padding: const EdgeInsets.only(
+          top: kToolbarHeight + 24.0,
+          bottom: 120.0,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -66,6 +74,9 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildHeroSection(BuildContext context) {
+    final heroBanner = data.appBanners.isNotEmpty
+        ? data.appBanners.first
+        : null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Column(
@@ -81,10 +92,8 @@ class HomeScreen extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    'assets/images/home images/Screenshot 2026-04-23 171953.png',
-                    fit: BoxFit.cover,
-                  ),
+                  if (heroBanner != null)
+                    Image.asset(heroBanner.image, fit: BoxFit.cover),
                   Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -104,9 +113,10 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'SS24 COLLECTION',
-                          style: TextStyle(
+                        Text(
+                          heroBanner?.subtitle.toUpperCase() ??
+                              'SS24 COLLECTION',
+                          style: const TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontSize: 12.0,
                             fontWeight: FontWeight.w700,
@@ -115,9 +125,9 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8.0),
-                        const Text(
-                          'New Arrivals',
-                          style: TextStyle(
+                        Text(
+                          heroBanner?.title ?? 'New Arrivals',
+                          style: const TextStyle(
                             fontFamily: 'Noto Serif',
                             fontSize: 40.0,
                             fontWeight: FontWeight.w800,
@@ -140,13 +150,20 @@ class HomeScreen extends StatelessWidget {
                             child: InkWell(
                               borderRadius: BorderRadius.circular(9999.0),
                               onTap: () {
-                                Navigator.pushNamed(context, AppRoutes.productListing);
+                                Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.productListing,
+                                );
                               },
-                              child: const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 32.0, vertical: 14.0),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 32.0,
+                                  vertical: 14.0,
+                                ),
                                 child: Text(
-                                  'Discover the Atelier',
-                                  style: TextStyle(
+                                  heroBanner?.buttonText ??
+                                      'Discover the Atelier',
+                                  style: const TextStyle(
                                     fontFamily: 'Plus Jakarta Sans',
                                     color: Colors.white,
                                     fontSize: 14.0,
@@ -202,6 +219,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildPromoBanner(BuildContext context) {
+    final promoBanner = data.appBanners.length > 1 ? data.appBanners[1] : null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Container(
@@ -215,10 +233,10 @@ class HomeScreen extends StatelessWidget {
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
-                  '50% OFF',
-                  style: TextStyle(
+                  promoBanner?.title ?? '50% OFF',
+                  style: const TextStyle(
                     fontFamily: 'Noto Serif',
                     fontSize: 24.0,
                     fontWeight: FontWeight.w800,
@@ -226,10 +244,10 @@ class HomeScreen extends StatelessWidget {
                     color: Color(0xFF735C00),
                   ),
                 ),
-                SizedBox(height: 4.0),
+                const SizedBox(height: 4.0),
                 Text(
-                  'Seasonal Clearance Event',
-                  style: TextStyle(
+                  promoBanner?.subtitle ?? 'Seasonal Clearance Event',
+                  style: const TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
                     fontSize: 14.0,
                     color: Color(0xFF4D4635),
@@ -242,7 +260,9 @@ class HomeScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.5),
                 borderRadius: BorderRadius.circular(8.0),
-                border: Border.all(color: const Color(0xFF735C00).withOpacity(0.2)),
+                border: Border.all(
+                  color: const Color(0xFF735C00).withOpacity(0.2),
+                ),
               ),
               child: Material(
                 color: Colors.transparent,
@@ -251,11 +271,14 @@ class HomeScreen extends StatelessWidget {
                   onTap: () {
                     Navigator.pushNamed(context, AppRoutes.productListing);
                   },
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0,
+                      vertical: 10.0,
+                    ),
                     child: Text(
-                      'SHOP SALE',
-                      style: TextStyle(
+                      promoBanner?.buttonText.toUpperCase() ?? 'SHOP SALE',
+                      style: const TextStyle(
                         fontFamily: 'Plus Jakarta Sans',
                         color: Color(0xFF735C00),
                         fontSize: 12.0,
@@ -295,7 +318,11 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8.0),
-                  Container(width: 48.0, height: 4.0, color: const Color(0xFF735C00)),
+                  Container(
+                    width: 48.0,
+                    height: 4.0,
+                    color: const Color(0xFF735C00),
+                  ),
                 ],
               ),
               GestureDetector(
@@ -304,7 +331,9 @@ class HomeScreen extends StatelessWidget {
                 },
                 child: Container(
                   decoration: const BoxDecoration(
-                    border: Border(bottom: BorderSide(color: Color(0xFF735C00), width: 1.0)),
+                    border: Border(
+                      bottom: BorderSide(color: Color(0xFF735C00), width: 1.0),
+                    ),
                   ),
                   child: const Text(
                     'Explore All',
@@ -322,18 +351,38 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 32.0),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildCategoryItem(context, Icons.female, 'WOMEN', AppRoutes.womenCategory),
-              _buildCategoryItem(context, Icons.male, 'MEN', AppRoutes.menCategory),
-              _buildCategoryItem(context, Icons.child_care, 'KIDS', AppRoutes.kidsCategory),
-            ],
+            children: data.appCategories.take(3).map((cat) {
+              IconData icon = Icons.category;
+              String route = AppRoutes.productListing;
+              if (cat.name == 'Women') {
+                icon = Icons.female;
+                route = AppRoutes.womenCategory;
+              } else if (cat.name == 'Men') {
+                icon = Icons.male;
+                route = AppRoutes.menCategory;
+              } else if (cat.name == 'Kids') {
+                icon = Icons.child_care;
+                route = AppRoutes.kidsCategory;
+              }
+              return _buildCategoryItem(
+                context,
+                icon,
+                cat.name.toUpperCase(),
+                route,
+              );
+            }).toList(),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCategoryItem(BuildContext context, IconData icon, String title, String route) {
+  Widget _buildCategoryItem(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String route,
+  ) {
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -368,6 +417,10 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildFeaturedPieces(BuildContext context) {
+    final featuredProducts = Provider.of<ProductProvider>(
+      context,
+    ).featuredProducts;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Column(
@@ -399,53 +452,23 @@ class HomeScreen extends StatelessWidget {
             crossAxisSpacing: 16.0,
             mainAxisSpacing: 32.0,
             childAspectRatio: 0.53,
-            children: [
-              _buildProductCard(
-                context,
-                'assets/images/home images/Screenshot 2026-04-23 172229.png',
-                'Tailored Wool Coat',
-                'Heritage Camel',
-                'Rs. 4,500',
-              ),
-              _buildProductCard(
-                context,
-                'assets/images/home images/Screenshot 2026-04-23 172353.png',
-                'Dusk Gradient Frames',
-                'Onyx & Gold',
-                'Rs. 2,500',
-              ),
-              _buildProductCard(
-                context,
-                'assets/images/home images/Screenshot 2026-04-23 172514.png',
-                'Avenue Satchel',
-                'Espresso Grain',
-                'Rs. 8,900',
-              ),
-              _buildProductCard(
-                context,
-                'assets/images/home images/Screenshot 2026-04-23 172629.png',
-                'Knit Ensemble',
-                'Ivory Cashmere',
-                'Rs. 3,400',
-              ),
-            ],
+            children: featuredProducts
+                .take(4)
+                .map((product) => _buildProductCard(context, product))
+                .toList(),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildProductCard(BuildContext context, String imagePath, String title, String subtitle, String price) {
+  Widget _buildProductCard(BuildContext context, Product product) {
     return GestureDetector(
       onTap: () {
         Navigator.pushNamed(
           context,
           AppRoutes.productDetail,
-          arguments: {
-            'name': title,
-            'price': price,
-            'image': imagePath,
-          },
+          arguments: product.id,
         );
       },
       child: Column(
@@ -462,10 +485,7 @@ class HomeScreen extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    imagePath,
-                    fit: BoxFit.cover,
-                  ),
+                  Image.asset(product.image, fit: BoxFit.cover),
                   Positioned(
                     top: 12.0,
                     right: 12.0,
@@ -475,7 +495,11 @@ class HomeScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: const Color(0xFFFBFBE2).withOpacity(0.6),
                       ),
-                      child: const Icon(Icons.favorite_border, color: Color(0xFF735C00), size: 20.0),
+                      child: const Icon(
+                        Icons.favorite_border,
+                        color: Color(0xFF735C00),
+                        size: 20.0,
+                      ),
                     ),
                   ),
                 ],
@@ -484,7 +508,7 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16.0),
           Text(
-            title,
+            product.name,
             style: const TextStyle(
               fontFamily: 'Noto Serif',
               fontSize: 16.0,
@@ -497,7 +521,7 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4.0),
           Text(
-            subtitle,
+            product.category,
             style: const TextStyle(
               fontFamily: 'Plus Jakarta Sans',
               fontSize: 12.0,
@@ -520,7 +544,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                price.replaceAll('Rs. ', ''),
+                product.price.toStringAsFixed(0),
                 style: const TextStyle(
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 14.0,
@@ -540,7 +564,9 @@ class HomeScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFBFBE2).withOpacity(0.9),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32.0)),
-        border: Border(top: BorderSide(color: const Color(0xFFD0C5AF).withOpacity(0.15))),
+        border: Border(
+          top: BorderSide(color: const Color(0xFFD0C5AF).withOpacity(0.15)),
+        ),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF735C00).withOpacity(0.06),
@@ -555,14 +581,39 @@ class HomeScreen extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 16.0,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _buildNavItem(context, Icons.home, 'HOME', AppRoutes.home, isActive: true),
-                  _buildNavItem(context, Icons.grid_view, 'CATEGORY', AppRoutes.productListing),
-                  _buildNavItem(context, Icons.shopping_bag_outlined, 'CART', AppRoutes.cart),
-                  _buildNavItem(context, Icons.person_outline, 'PROFILE', AppRoutes.profile),
+                  _buildNavItem(
+                    context,
+                    Icons.home,
+                    'HOME',
+                    AppRoutes.home,
+                    isActive: true,
+                  ),
+                  _buildNavItem(
+                    context,
+                    Icons.grid_view,
+                    'CATEGORY',
+                    AppRoutes.productListing,
+                  ),
+                  _buildNavItem(
+                    context,
+                    Icons.shopping_bag_outlined,
+                    'CART',
+                    AppRoutes.cart,
+                    badgeCount: Provider.of<CartProvider>(context).itemCount,
+                  ),
+                  _buildNavItem(
+                    context,
+                    Icons.person_outline,
+                    'PROFILE',
+                    AppRoutes.profile,
+                  ),
                 ],
               ),
             ),
@@ -572,8 +623,23 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem(BuildContext context, IconData icon, String label, String route, {bool isActive = false}) {
-    final color = isActive ? const Color(0xFF735C00) : const Color(0xFF1B1D0E).withOpacity(0.4);
+  Widget _buildNavItem(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String route, {
+    bool isActive = false,
+    int badgeCount = 0,
+  }) {
+    final color = isActive
+        ? const Color(0xFF735C00)
+        : const Color(0xFF1B1D0E).withOpacity(0.4);
+
+    Widget iconWidget = Icon(icon, color: color, size: 24.0);
+    if (badgeCount > 0) {
+      iconWidget = Badge(label: Text(badgeCount.toString()), child: iconWidget);
+    }
+
     return GestureDetector(
       onTap: () {
         if (!isActive) {
@@ -583,7 +649,7 @@ class HomeScreen extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: color, size: 24.0),
+          iconWidget,
           const SizedBox(height: 4.0),
           Text(
             label,

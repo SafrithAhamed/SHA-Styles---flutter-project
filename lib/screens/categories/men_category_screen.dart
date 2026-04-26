@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
+import '../../providers/product_provider.dart';
+import '../../providers/cart_provider.dart';
+import '../../models/product_model.dart';
 
 class MenCategoryScreen extends StatefulWidget {
   const MenCategoryScreen({super.key});
@@ -11,37 +15,14 @@ class MenCategoryScreen extends StatefulWidget {
 }
 
 class _MenCategoryScreenState extends State<MenCategoryScreen> {
-  final List<Map<String, dynamic>> products = [
-    {
-      "name": "Grand Atelier\nCharcoal Blazer",
-      "price": "8500",
-      "image": "assets/images/men images/Screenshot 2026-04-26 095655.png",
-      "collection": "HERITAGE COLLECTION",
-      "description": "Italian wool with 24k gold\nhardware accents.",
-    },
-    {
-      "name": "Architect Poplin Shirt",
-      "price": "1800",
-      "image": "assets/images/men images/Screenshot 2026-04-26 095752.png",
-      "colors": [const Color(0xffffffff), const Color(0xff1b1d0e)],
-    },
-    {
-      "name": "Empire Wool Trousers",
-      "price": "2400",
-      "image": "assets/images/men images/Screenshot 2026-04-26 095954.png",
-    },
-    {
-      "name": "Silk Road Resort\nShirt",
-      "price": "3250",
-      "image": "assets/images/men images/Screenshot 2026-04-26 100100.png",
-      "description": "Pure Mulberry silk in Golden\nSand.",
-    },
-  ];
-
   int _selectedIndex = 1;
 
   @override
   Widget build(BuildContext context) {
+    final productProvider = Provider.of<ProductProvider>(context);
+    final products = productProvider.getProductsByCategory('Men');
+    final cartItemCount = context.watch<CartProvider>().itemCount;
+
     return Scaffold(
       backgroundColor: const Color(0xfffbfbe2),
       appBar: AppBar(
@@ -156,14 +137,24 @@ class _MenCategoryScreenState extends State<MenCategoryScreen> {
               ),
               const SizedBox(height: 32),
               // Product List
-              ListView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: products.length,
-                itemBuilder: (context, index) {
-                  return _buildProductCard(products[index]);
-                },
-              ),
+              products.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32.0),
+                        child: Text(
+                          'No products found in this category.',
+                          style: GoogleFonts.plusJakartaSans(color: const Color(0xff7f7663)),
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      itemCount: products.length,
+                      itemBuilder: (context, index) {
+                        return _buildProductCard(products[index]);
+                      },
+                    ),
               const SizedBox(height: 16),
               // Quote Section
               Center(
@@ -236,23 +227,31 @@ class _MenCategoryScreenState extends State<MenCategoryScreen> {
                 break;
             }
           },
-          items: const [
-            BottomNavigationBarItem(
+          items: [
+            const BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home),
               label: 'HOME',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.grid_view_outlined),
               activeIcon: Icon(Icons.grid_view),
               label: 'CATEGORY',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_bag_outlined),
-              activeIcon: Icon(Icons.shopping_bag),
+              icon: Badge(
+                isLabelVisible: cartItemCount > 0,
+                label: Text(cartItemCount.toString()),
+                child: const Icon(Icons.shopping_bag_outlined),
+              ),
+              activeIcon: Badge(
+                isLabelVisible: cartItemCount > 0,
+                label: Text(cartItemCount.toString()),
+                child: const Icon(Icons.shopping_bag),
+              ),
               label: 'CART',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
               activeIcon: Icon(Icons.person),
               label: 'PROFILE',
@@ -285,7 +284,7 @@ class _MenCategoryScreenState extends State<MenCategoryScreen> {
     );
   }
 
-  Widget _buildProductCard(Map<String, dynamic> product) {
+  Widget _buildProductCard(Product product) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 40.0),
       child: GestureDetector(
@@ -293,7 +292,7 @@ class _MenCategoryScreenState extends State<MenCategoryScreen> {
           Navigator.pushNamed(
             context,
             AppRoutes.productDetail,
-            arguments: product,
+            arguments: product.id,
           );
         },
         child: Column(
@@ -304,27 +303,26 @@ class _MenCategoryScreenState extends State<MenCategoryScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.asset(
-                  product['image']!,
+                  product.image,
                   width: double.infinity,
                   height: 380,
                   fit: BoxFit.cover,
                 ),
               ),
-              if (product['name'] == "Grand Atelier\nCharcoal Blazer")
-                Positioned(
-                  top: 16,
-                  right: 16,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.favorite_border, color: Colors.white),
-                      onPressed: () {},
-                    ),
+              Positioned(
+                top: 16,
+                right: 16,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.favorite_border, color: Colors.white),
+                    onPressed: () {},
                   ),
                 ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -336,20 +334,8 @@ class _MenCategoryScreenState extends State<MenCategoryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (product['collection'] != null) ...[
-                      Text(
-                        product['collection']!,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 8,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.5,
-                          color: const Color(0xffd4af37),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                    ],
                     Text(
-                      product['name']!,
+                      product.name,
                       style: GoogleFonts.notoSerif(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -357,35 +343,16 @@ class _MenCategoryScreenState extends State<MenCategoryScreen> {
                         height: 1.2,
                       ),
                     ),
-                    if (product['description'] != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        product['description']!,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xff7f7663),
-                          height: 1.4,
-                        ),
+                    const SizedBox(height: 8),
+                    Text(
+                      product.category,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: const Color(0xff7f7663),
+                        height: 1.4,
                       ),
-                    ],
-                    if (product['colors'] != null) ...[
-                      const SizedBox(height: 8),
-                      Row(
-                        children: (product['colors'] as List<Color>).map((color) {
-                          return Container(
-                            margin: const EdgeInsets.only(right: 8),
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: color,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: const Color(0xffd0c5af), width: 1),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
+                    ),
                   ],
                 ),
               ),
@@ -404,7 +371,7 @@ class _MenCategoryScreenState extends State<MenCategoryScreen> {
                         ),
                       ),
                       Text(
-                        product['price']!,
+                        product.price.toStringAsFixed(0),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,

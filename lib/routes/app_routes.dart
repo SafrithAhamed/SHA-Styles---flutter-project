@@ -11,6 +11,8 @@ import '../screens/products/product_detail_screen.dart';
 import '../screens/cart/cart_screen.dart';
 import '../screens/checkout/checkout_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/profile/edit_profile_screen.dart';
+import '../screens/profile/order_history_screen.dart';
 
 class AppRoutes {
   static const String splash = '/';
@@ -25,6 +27,8 @@ class AppRoutes {
   static const String cart = '/cart';
   static const String checkout = '/checkout';
   static const String profile = '/profile';
+  static const String editProfile = '/edit-profile';
+  static const String orderHistory = '/order-history';
 
   static Map<String, WidgetBuilder> get routes => {
         splash: (context) => const SplashScreen(),
@@ -39,5 +43,7 @@ class AppRoutes {
         cart: (context) => const CartScreen(),
         checkout: (context) => const CheckoutScreen(),
         profile: (context) => const ProfileScreen(),
+        editProfile: (context) => const EditProfileScreen(),
+        orderHistory: (context) => const OrderHistoryScreen(),
       };
 }
