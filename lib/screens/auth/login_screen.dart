@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../routes/app_routes.dart';
 
 class LoginScreen extends StatelessWidget {
-  const LoginScreen({Key? key}) : super(key: key);
+  const LoginScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class LoginScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(32.0),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF735C00).withOpacity(0.06),
+                      color: const Color(0xFF735C00).withValues(alpha: 0.06),
                       blurRadius: 40.0,
                       offset: const Offset(0, 10),
                     ),
@@ -206,7 +206,7 @@ class LoginScreen extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF735C00).withOpacity(0.25),
+            color: const Color(0xFF735C00).withValues(alpha: 0.25),
             blurRadius: 20.0,
             offset: const Offset(0, 8),
           ),

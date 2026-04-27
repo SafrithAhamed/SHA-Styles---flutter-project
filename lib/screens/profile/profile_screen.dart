@@ -14,7 +14,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  int _selectedIndex = 3; // PROFILE tab selected
+  final int _selectedIndex = 3; // PROFILE tab selected
 
   @override
   Widget build(BuildContext context) {

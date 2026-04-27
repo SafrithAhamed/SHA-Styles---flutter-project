@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../routes/app_routes.dart';
 
 class SideDrawer extends StatelessWidget {
-  const SideDrawer({Key? key}) : super(key: key);
+  const SideDrawer({super.key});
 
   @override
   Widget build(BuildContext context) {

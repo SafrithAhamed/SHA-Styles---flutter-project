@@ -9,7 +9,7 @@ import '../../models/product_model.dart';
 import '../../data/app_data.dart' as data;
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,7 @@ class HomeScreen extends StatelessWidget {
       extendBody: true,
       drawer: const SideDrawer(),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFBFBE2).withOpacity(0.8),
+        backgroundColor: const Color(0xFFFBFBE2).withValues(alpha: 0.8),
         elevation: 0,
         flexibleSpace: ClipRect(
           child: BackdropFilter(
@@ -98,7 +98,7 @@ class HomeScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          const Color(0xFF1B1D0E).withOpacity(0.6),
+                          const Color(0xFF1B1D0E).withValues(alpha: 0.6),
                           Colors.transparent,
                         ],
                         begin: Alignment.bottomCenter,
@@ -258,10 +258,10 @@ class HomeScreen extends StatelessWidget {
             ),
             Container(
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.5),
+                color: Colors.white.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(8.0),
                 border: Border.all(
-                  color: const Color(0xFF735C00).withOpacity(0.2),
+                  color: const Color(0xFF735C00).withValues(alpha: 0.2),
                 ),
               ),
               child: Material(
@@ -493,7 +493,7 @@ class HomeScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(8.0),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFFFBFBE2).withOpacity(0.6),
+                        color: const Color(0xFFFBFBE2).withValues(alpha: 0.6),
                       ),
                       child: const Icon(
                         Icons.favorite_border,
@@ -562,14 +562,14 @@ class HomeScreen extends StatelessWidget {
   Widget _buildBottomNavBar(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFBFBE2).withOpacity(0.9),
+        color: const Color(0xFFFBFBE2).withValues(alpha: 0.9),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32.0)),
         border: Border(
-          top: BorderSide(color: const Color(0xFFD0C5AF).withOpacity(0.15)),
+          top: BorderSide(color: const Color(0xFFD0C5AF).withValues(alpha: 0.15)),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF735C00).withOpacity(0.06),
+            color: const Color(0xFF735C00).withValues(alpha: 0.06),
             blurRadius: 40.0,
             offset: const Offset(0, -10),
           ),
@@ -633,7 +633,7 @@ class HomeScreen extends StatelessWidget {
   }) {
     final color = isActive
         ? const Color(0xFF735C00)
-        : const Color(0xFF1B1D0E).withOpacity(0.4);
+        : const Color(0xFF1B1D0E).withValues(alpha: 0.4);
 
     Widget iconWidget = Icon(icon, color: color, size: 24.0);
     if (badgeCount > 0) {

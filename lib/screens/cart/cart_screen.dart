@@ -16,7 +16,7 @@ class CartScreen extends StatefulWidget {
 class _CartScreenState extends State<CartScreen> {
 
 
-  int _selectedIndex = 2; // "CART" tab selected
+  final int _selectedIndex = 2; // "CART" tab selected
 
   @override
   Widget build(BuildContext context) {

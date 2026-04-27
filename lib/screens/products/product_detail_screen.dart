@@ -3,8 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/product_provider.dart';
-import '../../models/product_model.dart';
-import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -15,7 +13,7 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  int _selectedIndex = 1;
+  final int _selectedIndex = 1;
   int _selectedThumbnail = 0;
   int _selectedColor = 0;
   int _selectedSize = 1; // 'S' selected by default

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:provider/provider.dart';
-import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/order_provider.dart';

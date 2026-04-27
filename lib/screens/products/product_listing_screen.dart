@@ -16,7 +16,7 @@ class ProductListingScreen extends StatefulWidget {
 }
 
 class _ProductListingScreenState extends State<ProductListingScreen> {
-  int _selectedIndex = 1; // "CURATED" tab selected
+  final int _selectedIndex = 1; // "CURATED" tab selected
 
   @override
   Widget build(BuildContext context) {

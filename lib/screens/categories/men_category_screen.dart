@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
 import '../../providers/product_provider.dart';
 import '../../providers/cart_provider.dart';
@@ -15,7 +14,7 @@ class MenCategoryScreen extends StatefulWidget {
 }
 
 class _MenCategoryScreenState extends State<MenCategoryScreen> {
-  int _selectedIndex = 1;
+  final int _selectedIndex = 1;
 
   @override
   Widget build(BuildContext context) {

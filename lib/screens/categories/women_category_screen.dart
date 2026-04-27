@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import '../../widgets/side_drawer.dart';
 import '../../routes/app_routes.dart';
 import '../../providers/product_provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../models/product_model.dart';
 
 class WomenCategoryScreen extends StatefulWidget {
-  const WomenCategoryScreen({Key? key}) : super(key: key);
+  const WomenCategoryScreen({super.key});
 
   @override
   State<WomenCategoryScreen> createState() => _WomenCategoryScreenState();
 }
 
 class _WomenCategoryScreenState extends State<WomenCategoryScreen> {
-  int _selectedIndex = 1; // Category selected by default in bottom nav
+  final int _selectedIndex = 1; // Category selected by default in bottom nav
 
   @override
   Widget build(BuildContext context) {
